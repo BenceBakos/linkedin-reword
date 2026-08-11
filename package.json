@@ -1,0 +1,15 @@
+{
+  "name": "linkedin-reword",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Client-side LinkedIn post rewording demo (in-browser tiny LLM)",
+  "scripts": {
+    "start": "node server.js",
+    "experiment": "node scripts/experiment.mjs",
+    "test:browser": "node scripts/browser-test.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.7.2"
+  }
+}
