@@ -21,17 +21,17 @@ npm start     # http://localhost:5173
 
 Open the URL, wait for the model download on first visit (then cached), click **Generate**. Use **Clear** to empty input and output.
 
-Static files live in `public/`. The site is also meant to be served from that folder (e.g. GitHub Pages or a reverse proxy to `linkedin-reword.bakosbence.com`).
+Static site files live at the **repo root** (`index.html`, `app.js`, …) so GitHub Pages can serve them directly. Local `npm start` serves those same files.
 
 ## How it works
 
 | Piece | Choice |
 | --- | --- |
 | Runtime | [Transformers.js](https://huggingface.co/docs/transformers.js) (WebGPU, WASM fallback for phones) |
-| Post model | Hardware-tiered: **135M** (low/mobile-WASM) or **360M** (mid/high) — see `public/hardware.js` |
+| Post model | Hardware-tiered: **135M** (low/mobile-WASM) or **360M** (mid/high) — see `hardware.js` |
 | Hashtag model | Separate **Qwen2.5-0.5B** (`q4`) — lazy-loaded / swapped in on weaker devices |
 | Decode | Greedy (`do_sample: false`) |
-| Prompts | `public/prompt.js` |
-| Format | Blank-line “broetry” spacing, link protect/restore, hashtag parse — `public/format.js` |
+| Prompts | `prompt.js` |
+| Format | Blank-line “broetry” spacing, link protect/restore, hashtag parse — `format.js` |
 
 Tier signals: WebGPU, `navigator.deviceMemory`, CPU cores, mobile UA. Inference stays on-device; hosting only serves static files.
