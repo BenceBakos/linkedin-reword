@@ -134,3 +134,105 @@ outputEl.addEventListener("keydown", (e) => {
     copyOutput();
   }
 });
+
+const COOKIE_CONSENT_KEY = "cookie-consent";
+const COOKIE_COPY = {
+  label: "Cookie consent",
+  text: "This site uses Microsoft Clarity analytics. Analytics cookies are set only if you allow them.",
+  accept: "Allow",
+  decline: "Decline",
+};
+
+function loadClarityScript() {
+  if (typeof window.clarity === "function") return;
+
+  (function (c, l, a, r, i, t, y) {
+    c[a] =
+      c[a] ||
+      function () {
+        (c[a].q = c[a].q || []).push(arguments);
+      };
+    t = l.createElement(r);
+    t.async = 1;
+    t.src = "https://www.clarity.ms/tag/" + i;
+    y = l.getElementsByTagName(r)[0];
+    y.parentNode.insertBefore(t, y);
+  })(window, document, "clarity", "script", "y0q0uw7c9x");
+}
+
+function signalClarityConsent(granted) {
+  if (typeof window.clarity !== "function") return;
+  const value = granted ? "granted" : "denied";
+  window.clarity("consentv2", {
+    ad_Storage: value,
+    analytics_Storage: value,
+  });
+}
+
+function readCookieConsent() {
+  try {
+    const value = localStorage.getItem(COOKIE_CONSENT_KEY);
+    if (value === "granted" || value === "denied") return value;
+  } catch (_) {
+    /* ignore */
+  }
+  return null;
+}
+
+function writeCookieConsent(value) {
+  try {
+    localStorage.setItem(COOKIE_CONSENT_KEY, value);
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+function hideCookieConsentBanner() {
+  document.querySelector("[data-cookie-consent]")?.remove();
+}
+
+function chooseCookieConsent(granted) {
+  writeCookieConsent(granted ? "granted" : "denied");
+  signalClarityConsent(granted);
+  hideCookieConsentBanner();
+}
+
+function showCookieConsentBanner() {
+  if (document.querySelector("[data-cookie-consent]")) return;
+
+  const banner = document.createElement("div");
+  banner.className = "cookie-consent";
+  banner.setAttribute("data-cookie-consent", "");
+  banner.setAttribute("role", "dialog");
+  banner.setAttribute("aria-modal", "false");
+  banner.setAttribute("aria-label", COOKIE_COPY.label);
+  banner.setAttribute("aria-describedby", "cookie-consent-text");
+  banner.innerHTML = `
+    <p class="cookie-consent__text" id="cookie-consent-text">${COOKIE_COPY.text}</p>
+    <div class="cookie-consent__actions">
+      <button type="button" class="cookie-consent__btn cookie-consent__btn--accept">${COOKIE_COPY.accept}</button>
+      <button type="button" class="cookie-consent__btn cookie-consent__btn--decline">${COOKIE_COPY.decline}</button>
+    </div>
+  `;
+
+  banner
+    .querySelector(".cookie-consent__btn--accept")
+    .addEventListener("click", () => chooseCookieConsent(true));
+  banner
+    .querySelector(".cookie-consent__btn--decline")
+    .addEventListener("click", () => chooseCookieConsent(false));
+
+  document.body.appendChild(banner);
+}
+
+function initCookieConsent() {
+  const existing = readCookieConsent();
+  if (existing === "granted" || existing === "denied") {
+    signalClarityConsent(existing === "granted");
+    return;
+  }
+  showCookieConsentBanner();
+}
+
+loadClarityScript();
+initCookieConsent();
