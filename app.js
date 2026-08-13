@@ -26,8 +26,28 @@ function setStatus(msg) {
 
 function setBusy(busy) {
   generating = busy;
-  generateBtn.disabled = !ready || busy;
+  generateBtn.disabled = busy;
   generateBtn.textContent = busy ? "Generating…" : "Generate";
+}
+
+let toastTimer = null;
+
+function showToast(message) {
+  let toast = document.querySelector("[data-toast]");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.className = "toast";
+    toast.setAttribute("data-toast", "");
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add("toast--visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("toast--visible");
+  }, 3200);
 }
 
 worker.onmessage = (event) => {
@@ -78,7 +98,11 @@ worker.onerror = (err) => {
 worker.postMessage({ type: "init" });
 
 generateBtn.addEventListener("click", () => {
-  if (!ready || generating) return;
+  if (generating) return;
+  if (!ready) {
+    showToast("Model isn’t ready yet — still downloading. Try again in a moment.");
+    return;
+  }
   const input = inputEl.value.trim();
   if (!input) {
     setStatus("Enter some text first.");

@@ -381,6 +381,34 @@ button:disabled {
   }
 }
 
+.toast {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 1.25rem;
+  width: min(calc(100% - 2rem), 22rem);
+  padding: 0.75rem 1rem;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 0.75rem 1.75rem color-mix(in srgb, var(--ink) 18%, transparent);
+  transform: translateX(-50%) translateY(0.75rem);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.toast--visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -394,5 +422,9 @@ button:disabled {
 
   .cookie-consent {
     animation: none;
+  }
+
+  .toast {
+    transition: none;
   }
 }
